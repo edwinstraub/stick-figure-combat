@@ -1,0 +1,99 @@
+# Stick Figure Combat
+
+A 2D hand-to-hand combat game. The player controls a stick figure and fights stick figure NPCs. No weapons, no projectiles — fists, feet, and bodies only.
+
+**Status:** pre-production. The tech stack is chosen (below) but the project has not been scaffolded yet.
+
+## Tech stack
+
+The game runs in the browser. It is code-first: no game engine and no visual editor.
+
+| Part | Choice | Why |
+| --- | --- | --- |
+| Platform | Desktop web browser | Decided by the project owner. |
+| Language | TypeScript, strict mode | Catches mistakes in move data and state machines early. |
+| Build and dev server | Vite (requires Node.js LTS) | Instant reload while tuning feel. |
+| Rendering | Canvas 2D API | Stick figures are lines and circles; nothing more is needed. |
+| Game loop, animation, combat | Our own code | Hit-stop, input buffering, and pose blending need full control of timing, which engines tend to hide. |
+| Audio | Web Audio API, used directly | Sample-accurate timing, per-hit pitch and volume variation, and layering of whoosh and impact. |
+| Tests | Vitest | For combat logic only (move phases, buffering, targeting). Feel is judged by playing. |
+
+Rules that follow from this:
+
+- **No engine or physics library** (Phaser, PixiJS, Matter, and so on) without recording the reason here first. Knockback and movement are simple hand-written kinematics.
+- **No audio library** unless the Web Audio API proves insufficient.
+- **Keep dependencies minimal.** Vite, TypeScript, and Vitest are the baseline; anything else needs a reason.
+- **Combat logic is separate from rendering and audio.** The simulation advances in fixed ticks and emits events (hit landed, swing started, and so on); the renderer and the audio system react to those events. This keeps the logic testable and the sound in sync with the contact frame.
+
+## The feel we are building
+
+The whole project lives or dies on combat feel. Every decision should be checked against this sentence:
+
+> **Combat flows from enemy to enemy like the Batman Arkham games, at the slower, more deliberate pace of Dark Souls, and every hit lands with Souls-like weight.**
+
+These games are references for *feel only*. All characters, names, art, sounds, and levels are original — never copy content from them.
+
+### Pillar 1 — Fluid (the Arkham half)
+
+The player should chain from one enemy to the next without the fight ever feeling like it stops and restarts.
+
+- **Directional targeting:** an attack goes toward the enemy the player is pointing the stick/keys at, not just whoever is closest or in front.
+- **Gap closing:** an attack pulls the player across a reasonable distance to its target (a step, lunge, or slide) so attacks do not whiff just because the target is slightly out of reach.
+- **Chaining:** attacks link into attacks on the same or a different enemy. Input buffering lets the next action be queued during the current one.
+- **Counters:** enemies telegraph incoming attacks clearly, and the player can answer with a counter that flows back into the offence.
+- **Group fights:** enemies surround the player but take turns attacking rather than all swinging at once. The player should always be able to read who is about to attack.
+- **Blended animation:** poses blend into each other. No snapping, no popping back to idle between moves.
+
+### Pillar 2 — Deliberate (the Dark Souls half)
+
+Slower than Arkham. Fluid does not mean fast or button-mashy.
+
+- **Commitment:** every attack has clear wind-up (anticipation), active, and recovery phases. Once thrown, a move cannot be freely cancelled.
+- **Readable timing:** wind-ups are long enough to be seen and reacted to — for the player's attacks and for enemy attacks alike.
+- **Punishable mistakes:** whiffing or mistiming leaves the attacker open during recovery. That applies to the player and to NPCs.
+- **Mashing loses:** timing and positioning should beat rapid button presses. If mashing is the best strategy, the tuning is wrong.
+
+When the two pillars pull against each other: **flow comes from targeting and chaining, pace comes from frame timing.** Do not speed up animations to make combat feel fluid, and do not add delays between chained moves to make it feel deliberate.
+
+### Pillar 3 — Weight
+
+A hit must feel like it hurt. A hit that only subtracts health is a bug. Every landed hit should combine most of these:
+
+- **Hit-stop:** a brief freeze of attacker and victim on impact, scaled to the strength of the hit.
+- **Hit reactions:** the victim's body visibly reacts to *where* and *how hard* it was hit — head snaps, torso folds, limbs trail. Stagger, knockback, and knockdown for heavier hits.
+- **Follow-through:** the attacker's body carries momentum through the strike and settles in recovery; no instant return to neutral.
+- **Camera:** screen shake and/or a small punch-in on impact, scaled to hit strength. Heavy hits and finishers get more.
+- **Impact effects:** a hit spark or flash at the contact point.
+- **Sound:** see below — the audio does as much of the work as the visuals.
+
+Light hits get a little of each; heavy hits get a lot. The difference between a jab and a heavy kick should be obvious with the health bars hidden.
+
+## Audio
+
+Sound is a core requirement, not polish. A move is not finished until it has its sounds.
+
+- **Punches and kicks sound different** from each other, and light and heavy versions of each sound different too.
+- **Every attack has two layers:** a whoosh on the swing (played even on a miss) and an impact on contact.
+- **Impacts are heavy:** low-end thud/body, not a thin slap or click. Weight comes from the bass and from the hit-stop silence around it.
+- **Variation:** several samples per sound with slight random pitch and volume changes, so repeated hits never sound machine-gunned.
+- **Timing:** the impact sound plays on the exact contact frame, in sync with hit-stop and the hit reaction.
+- **Supporting sounds:** blocks, counters, footsteps, body falls, and grunts/exertion should all exist eventually; punch and kick swings and impacts come first.
+
+## How to work on this project
+
+- **Feel first.** Prefer a tiny slice that feels great (one punch, one kick, one enemy, with full hit-stop, reaction, and sound) over broad features that feel flat. Do not add content — more moves, more enemy types, more levels — on top of a combat core that does not feel right yet.
+- **Tuning values are data, not code.** Move timings (wind-up / active / recovery), damage, knockback, hit-stop duration, shake strength, and gap-close distance belong in one easily edited place per move, so feel can be tuned without touching logic.
+- **Fixed timestep for combat.** Combat timing must be deterministic and independent of frame rate. Hit-stop, buffering, and move phases are counted in fixed ticks.
+- **Judge feel by playing it.** Feel changes cannot be verified by reading code or by tests alone. After changing anything that affects feel, run the dev server, open the game in the browser, and try it — and say plainly if that was not possible.
+- **Stick figures are a feature.** With no detail to hide behind, the feel comes entirely from posing, timing, and motion. Strong silhouettes and exaggerated poses matter more than visual detail.
+
+## Open decisions
+
+Record each decision here once it is made, then remove it from this list.
+
+- **Sound sources** — recorded samples (must be licence-clean) or sounds synthesized with the Web Audio API, or a mix.
+- **Animation approach** — hand-keyed skeletal poses, procedural/physics-driven, or a blend.
+- **Player defensive options** — which of counter, block, dodge, and roll are in.
+- **Stamina** — whether a Souls-style stamina meter limits attacks and defence.
+- **Game structure** — arena waves, levels, or something else.
+- **Input** — keyboard, controller (browser Gamepad API), or both.
