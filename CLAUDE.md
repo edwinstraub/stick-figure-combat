@@ -2,7 +2,13 @@
 
 A 2D hand-to-hand combat game. The player controls a stick figure and fights stick figure NPCs. No weapons, no projectiles — fists, feet, and bodies only.
 
-**Status:** pre-production. The tech stack is chosen (below) but the project has not been scaffolded yet.
+**Status:** Step 1 is playable. One fighter idles, walks, reverses direction and stops. Running, jumping, crouching, sliding and combat are still ahead.
+
+## Play locally
+
+Use Node.js LTS with npm. From the project root, run `npm.cmd ci` on a fresh checkout, then `npm.cmd run dev -- --host 127.0.0.1 --strictPort` in PowerShell. Open [the local game](http://127.0.0.1:5173/) in a desktop browser. Keep that terminal running while playing. Ctrl+C stops the server.
+
+Hold A/D or Left/Right to walk. Release to stop. P pauses and resumes. The top-right buttons pause the game and toggle fullscreen. Run `npm.cmd run build` to check TypeScript and build the production files in `dist/`.
 
 ## First playable milestone
 
