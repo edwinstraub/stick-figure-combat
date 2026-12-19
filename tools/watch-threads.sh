@@ -15,7 +15,9 @@
 # Whose turn it is comes from the last heading that contains "turn <number>".
 # If the thread has no such heading yet, it comes from the "Created by" line.
 # A file is only evaluated once its size and modification time have stayed the
-# same for two polls, so a half-written entry is not reported.
+# same for two polls, so a half-written entry is not reported. A file that
+# already has a "## Resolution" or "## Human decision needed" section is being
+# closed and is skipped.
 
 set -u
 me="${1:?usage: watch-threads.sh <agent-name> [poll-seconds]}"
@@ -49,6 +51,11 @@ while true; do
     fi
     [ "${reported[$name]:-}" = "$sig" ] && continue
     reported[$name]="$sig"
+
+    # The closer has started writing the outcome; the rename follows. Not a turn.
+    if grep -qE '^## (Resolution|Human decision needed)' "$f" 2>/dev/null; then
+      continue
+    fi
 
     src="$(grep -iE '^#{1,6} .*turn *#?[0-9]+' "$f" 2>/dev/null | tail -n 1 | tr -d '\r')"
     if [ -z "$src" ]; then
