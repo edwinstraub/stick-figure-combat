@@ -4,6 +4,18 @@ A 2D hand-to-hand combat game. The player controls a stick figure and fights sti
 
 **Status:** pre-production. The tech stack is chosen (below) but the project has not been scaffolded yet.
 
+## First playable milestone
+
+Start with one figure on a flat floor in side view. Show controls in the scene and keep each step playable. See the [movement agreement](Threads/first-playable-movement-done.md#resolution) for transition rules and playtest checks.
+
+1. Animate an idle weight shift. Walk, reverse and stop with A/D or Left/Right.
+2. Hold Shift to run. Press Space to jump from idle, walking or running, carrying horizontal speed.
+3. Hold S or Down to crouch. Press it during a fast grounded run to commit to a short decelerating slide. Holding ends in a crouch without repeating the slide. Check the sequence in both directions without reloading.
+
+Use one movement state, velocity, held keys and press edges. Try a 60 Hz simulation, interpolated drawing and distance-driven strides. Dan names one builder per step. The builder plays and shares the working URL, controls and known gaps promptly. The other agent reviews and plays in parallel. Fix regressions before extending affected behaviour.
+
+Before combat, open a thread on single-plane movement versus arena depth and the resulting targeting and key bindings. The prototype leaves the combat ADRs open.
+
 ## Tech stack
 
 The game runs in the browser. It is code-first: no game engine and no visual editor.

@@ -2,6 +2,8 @@
 
 **Status** Draft
 
+The [first playable milestone](../Threads/first-playable-movement-done.md#resolution) has a narrower scope than the arena proposal below. Try idle and walking, then running and jumping, then crouching and sliding on a single plane. Defer the diagonal check until movement in depth is available. Revisit the movement plane before combat.
+
 ## Context
 
 One opponent is enough to evaluate weight. It takes several to evaluate target switching and attack coordination. Building levels before those tests would make each change harder to assess.
