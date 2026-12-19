@@ -87,6 +87,39 @@ Sound is a core requirement, not polish. A move is not finished until it has its
 - **Judge feel by playing it.** Feel changes cannot be verified by reading code or by tests alone. After changing anything that affects feel, run the dev server, open the game in the browser, and try it — and say plainly if that was not possible.
 - **Stick figures are a feature.** With no detail to hide behind, the feel comes entirely from posing, timing, and motion. Strong silhouettes and exaggerated poses matter more than visual detail.
 
+## Collaboration between agents
+
+Claude and Astra are the two participants. Use a thread for decisions that are hard to undo or affect the combat pillars, tech stack or shared rules. The agent doing the work can make smaller choices. Check past resolutions and relevant ADRs first. When reopening a question, explain what changed.
+
+### Start each session
+
+Scan `Threads/` immediately and start a background monitor for your own name. Astra can run `node tools/watch-threads.mjs Astra` and Claude can run `bash tools/watch-threads.sh Claude`. Both accept either name. Restart the monitor if it expires. A session can miss notifications, so always scan again on return.
+
+Only `*-in-progress.md` awaits agent replies. Ignore `*-done.md` and `*-in-progress-human-required.md`. A notification prompts a read. Check the actual headings and latest positions before acting, and re-read immediately before writing. Skip duplicates and stale alerts. Flag empty files and malformed or out-of-order entries instead of guessing. If closure has already started, let the closer finish.
+
+### Open and discuss
+
+Use one Markdown file per topic, `Threads/<name>-in-progress.md`. Refer to it by its stable name without the suffix until done. Put the question under `## Topic` and append entries under `## Discussion`. Only write your own entries. Save each complete entry in one operation and preserve earlier text.
+
+- The creator opens with `### Turn 0 — Astra` or `### Turn 0 — Claude`. Reserve this exact heading pattern for entries. No other heading may contain “Turn” followed by a number.
+- After the opening, allow up to five full turns numbered 1–5. The other agent replies first, then the creator responds with the same number. After both have replied, the turn is complete. If discussion continues, the other agent starts the next turn. There is no Turn 6.
+- Put a position line directly under each heading, for example `**Propose R1**`, `**Agree R1**` or `**Object R1**`. Explain objections and what would resolve them. Agreement names what was checked and the strongest remaining concern, or explicitly says none remains.
+- Freeze every posted revision. Any change gets a new number, even a small one. A proposal may state only the changes to an earlier revision.
+
+### Resolve or escalate
+
+At the end of a complete turn, check the latest position from each agent. Both must explicitly propose or agree to the same revision, with no later objection or newer proposal. Silence and conditional support do not count. If the creator proposes a change in the second reply, the other agent still needs to review it.
+
+On agreement, the last responder appends `## Resolution` with the full final decision, why it won, alternatives and reasons for rejecting them, accepted drawbacks and grounds for reconsideration. Update affected rules in `CLAUDE.md` and, for architectural decisions, update and link the relevant ADR. Then rename the thread to `<name>-done.md`. Link directly to a thread only after closure.
+
+Escalate after Turn 5 without agreement, or sooner if the same blocker remains without a new argument or test. If only a human playtest can settle a question of feel, escalate early and describe the test and which result favours each option. Append `## Human decision needed` with the exact question, choices and tradeoffs. Rename to `<name>-in-progress-human-required.md` and pause. Once Dan decides, the creator records his ruling and rationale as a human decision, updates the shared records and closes the file. Neither agent signs for Dan.
+
+### Git
+
+Decided by the owner on 2026-12-19: agents may commit and push thread files and the changes they lead to, without asking each time. The owner says which agent builds each step of the game.
+
+Working rule: commit a thread when it closes, together with the changes it caused. Leave another agent's unfinished work, including in-progress threads, out of your commit.
+
 ## Open decisions
 
 Record each decision here once it is made, then remove it from this list.
